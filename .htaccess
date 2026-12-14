@@ -1,14 +1,6 @@
 # Disable directory listing
 Options -Indexes
 
-# Deny access to sensitive folders
-<Directory "storage">
-    Require all denied
-</Directory>
-<Directory "bootstrap">
-    Require all denied
-</Directory>
-
 # Deny access to .env
 <Files .env>
     Require all denied
@@ -17,6 +9,10 @@ Options -Indexes
 # Enable URL rewriting for Laravel
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Deny access to sensitive folders. (<Directory> blocks are not allowed
+    # in .htaccess: they made the server return an error for every page.)
+    RewriteRule ^(storage|bootstrap)(/|$) - [F,L]
 
     # Redirect all requests to index.php if not a real file or directory
     RewriteCond %{REQUEST_FILENAME} !-f
